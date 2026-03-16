@@ -1,12 +1,12 @@
 ---
 name: ezone-skill
-version: 2.0.0
+version: 2.1.0
 description: 在简单云(EZone)项目管理系统中管理卡片。支持创建、状态扭转、查询等操作。
 ---
 
 # EZone 卡片管理 Skill
 
-> 版本：v2.0.0
+> 版本：v2.1.0
 
 ## 触发条件
 

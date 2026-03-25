@@ -743,7 +743,8 @@ class EZoneAPI:
                 })
             elif event_type == "UPDATE":
                 # 更新事件，检查是否有状态变更
-                field_details = event.get("fieldDetailMsgs", [])
+                event_msg = event.get("eventMsg", {})
+                field_details = event_msg.get("fieldDetailMsgs", []) if isinstance(event_msg, dict) else []
                 for field in field_details:
                     if field.get("fieldKey") == "status":
                         from_val = field.get("fromValue")

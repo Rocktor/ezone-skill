@@ -77,6 +77,12 @@ class BranchBindingTests(unittest.TestCase):
             "query": "feature/demo-42",
         })
 
+    def test_list_candidates_sends_empty_query_by_default(self):
+        self.api.list_code_branches(123)
+        self.assert_request("POST", "/v1/project/project/card/listBranches", params={
+            "repoId": 123, "pageNum": 1, "pageSize": 20, "query": "",
+        })
+
     def test_invalid_targets_send_no_request(self):
         with self.assertRaises(ValueError):
             self.api.bind_code_branch(

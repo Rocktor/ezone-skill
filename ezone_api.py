@@ -953,15 +953,13 @@ class EZoneAPI:
     def list_code_branches(self, repo_id: Union[int, str], *, page_num: int = 1,
                            page_size: int = 20, query: Optional[str] = None) -> Dict:
         """分页查询 ezCode 仓库中可绑定的分支，返回原始响应。"""
-        params: Dict[str, Any] = {
+        return self._request("POST", "/v1/project/project/card/listBranches", params={
             "repoId": self._branch_int64(repo_id, "repo_id"),
             "pageNum": page_num,
             "pageSize": page_size,
-        }
-        if query is not None:
-            params["query"] = query
-
-        return self._request("POST", "/v1/project/project/card/listBranches", params=params)
+            # The deployed endpoint requires query even when there is no filter.
+            "query": "" if query is None else query,
+        })
 
     def list_project_code_repos(self, project_id: Union[int, str]) -> Dict:
         """读取 EZone 项目已关联的代码仓库，返回原始响应。"""

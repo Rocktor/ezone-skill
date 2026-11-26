@@ -8,6 +8,7 @@ Claude Code skill for managing cards in [EZone](https://ezone.matrixback.com) (ç
 - Batch create cards
 - Query card status history & event timeline
 - Query card approval/review records (BPM workflow)
+- Bind existing ezCode and GitLab branches to cards and read back the association. See [branch binding](references/branch-binding.md).
 - Delete cards (single & batch)
 
 ## File Structure

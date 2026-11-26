@@ -21,6 +21,11 @@
 | 获取审批模版 | GET | `/v1/project/project/card/{cardId}/status/approvalTemplate?targetStatus={statusCode}` |
 | 删除单卡片 | DELETE | `/v1/project/project/card/{cardId}?projectId={projectId}` |
 | 批量删除卡片 | POST | `/v1/project/project/card/batch/delete?projectId={projectId}` |
+| 查项目已关联仓库 | GET | `/v1/project/project/project/{projectId}/repo` |
+| 查 ezCode 候选分支 | POST | `/v1/project/project/card/listBranches` |
+| 绑定 ezCode 分支 | PUT | `/v1/project/project/card/{projectKey}-{seqNum}/bindCodeBranch` |
+| 绑定 GitLab 分支 | PUT | `/v1/project/project/card/{projectKey}-{seqNum}/bindExterCodeTargets` |
+| 查卡片关联分支 | GET | `/v1/project/project/card/{projectKey}-{seqNum}/relateCodeMsg?msgType=BRANCH` |
 
 ## 卡片请求体字段
 

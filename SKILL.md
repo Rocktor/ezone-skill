@@ -5,7 +5,8 @@ description: >-
   (简单云) project management system; change card status with approval workflows;
   query card event history or approval records; search cards by creator, time
   range, type, or keyword across projects; batch create cards from PRDs;
-  upload attachments to cards. Use this skill whenever the user mentions
+  upload attachments, bind existing ezCode or GitLab branches to cards, or query
+  a card's linked branches. Use this skill whenever the user mentions
   ezone, 简单云, 建卡, 扭转状态, 卡片, or any task related to the company's
   project management system, even if they don't explicitly say "EZone".
 ---
@@ -19,15 +20,13 @@ description: >-
 - 搜索/统计卡片（按创建者、时间范围、类型、关键词、跨项目）
 - 查询审核记录、审批流程、状态变更历史
 - 上传附件到卡片
+- 绑定已有分支到卡片，查询卡片关联的代码分支
 
 ## 首次使用配置
 
-执行任何操作前先检查 Token：
+从当前 Skill 目录加载 `ezone_api.py`，执行操作前先检查 Token。以下命令在该目录运行。
 
 ```python
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path.home() / '.claude/skills/ezone-card-creator'))
 from ezone_api import EZoneAPI, get_token
 
 try:
@@ -60,6 +59,9 @@ Token 按优先级读取：环境变量 `EZONE_TOKEN` → `~/.ezone_token` → `
 | 查状态历史 | `api.get_card_status_history(card_id, project_id)` | 格式化时间线 |
 | 查项目状态列表 | `api.get_project_schema(project_id)` | 获取该项目所有状态码 |
 | 上传附件 | `api.upload_attachment(card_id, file_path)` | - |
+| 查项目已关联仓库 | `api.list_project_code_repos(project_id)` | 定位 ezCode 或 GitLab 仓库 |
+| 绑定已有分支 | `api.bind_code_branch(...)` / `api.bind_external_code_branch(...)` | ezCode / GitLab，先核对目标再绑定 |
+| 查卡片关联分支 | `api.get_related_code(project_key, seq_num, msg_type="BRANCH")` | 绑定前后独立读取 |
 | 删除卡片 | `api.delete_cards(card_ids)` | 软删除，详见 references/ |
 
 ## 支持的卡片类型
@@ -214,6 +216,10 @@ cards = api.search_cards_by_creators_and_time(
 )
 ```
 
+## 卡片绑定已有分支
+
+读取 [分支关联用法](references/branch-binding.md)，按卡片 `项目Key-序号`、仓库和完整分支名定位目标。写入前读取卡片与现有关联，已有同一关联时返回核对结果。绑定后重新读取关联代码，核对仓库和分支。只查询时调用读取方法。
+
 ## 编辑策略
 
 ### 绝对禁止
@@ -233,6 +239,7 @@ ts = EZoneAPI.date_to_timestamp("2026-03-25 10:00:00")  # 支持带时间
 | `references/search-and-query.md` | Query Builder 完整语法、搜索方法对比 | 需要高级搜索、跨项目搜索时 |
 | `references/approval-and-history.md` | BPM 审批记录、事件历史 | 查审核记录、状态变更历史时 |
 | `references/card-deletion.md` | 删除操作、幽灵记录、批量清理 | 需要删除卡片时 |
+| `references/branch-binding.md` | ezCode 和 GitLab 的绑定参数及读回 | 绑定已有分支或查询卡片分支时 |
 | `references/api-reference.md` | API 端点列表、字段说明、项目状态映射 | 需要底层 API 细节时 |
 
 ## 依赖

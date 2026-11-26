@@ -23,8 +23,9 @@ EZone (简单云) API 工具
 import os
 import requests
 import json
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Union
 from pathlib import Path
+from urllib.parse import quote
 
 
 class EZoneAPI:
@@ -872,6 +873,100 @@ class EZoneAPI:
             "GET",
             f"/v1/project/project/card/{project_key}-{seq_num}"
         )
+
+    @staticmethod
+    def _branch_int64(value: Union[int, str], name: str) -> int:
+        if isinstance(value, str) and value.isdecimal():
+            value = int(value)
+        if type(value) is not int or not 0 < value < 2**63:
+            raise ValueError(f"{name} 必须是正的 int64 整数")
+        return value
+
+    @staticmethod
+    def _branch_card_path(project_key: str, seq_num: Union[int, str]) -> str:
+        if not isinstance(project_key, str) or not project_key.strip():
+            raise ValueError("project_key 不能为空")
+        card_number = EZoneAPI._branch_int64(seq_num, "seq_num")
+        return f"/v1/project/project/card/{quote(project_key, safe='')}-{card_number}"
+
+    def bind_code_branch(self, project_key: str, seq_num: Union[int, str], *,
+                         project_id: Union[int, str], repo_id: Union[int, str],
+                         relate_key: str) -> Dict:
+        """将 ezCode 中已存在的分支绑定到卡片，返回原始响应。"""
+        if not isinstance(relate_key, str) or not relate_key.strip():
+            raise ValueError("relate_key 必须是非空字符串")
+
+        card_path = self._branch_card_path(project_key, seq_num)
+        return self._request(
+            "PUT",
+            f"{card_path}/bindCodeBranch",
+            json_data={
+                "projectId": self._branch_int64(project_id, "project_id"),
+                "repoId": self._branch_int64(repo_id, "repo_id"),
+                "refType": "BRANCH",
+                "relateKey": relate_key,
+            },
+        )
+
+    def bind_external_code_branch(
+        self, project_key: str, seq_num: Union[int, str], *,
+        external_system_type: str, external_system_id: Union[int, str],
+        repo_id: Union[int, str], branch_name: str,
+    ) -> Dict:
+        """绑定已接入 EZone 的 GitLab 仓库中的已有分支，返回原始响应。"""
+        if external_system_type not in ("GITLAB_PRIVATE", "GITLAB_PUBLIC"):
+            raise ValueError("external_system_type 必须是 GITLAB_PRIVATE 或 GITLAB_PUBLIC")
+        if not isinstance(branch_name, str) or not branch_name.strip():
+            raise ValueError("branch_name 必须是非空字符串")
+
+        body = {
+            "exterSystemType": external_system_type,
+            "exterSystemResourceType": "BRANCH",
+            "exterSystemResourceId": branch_name,
+        }
+        for field, value in (
+            ("exterSystemId", external_system_id),
+            ("exterSystemRepoId", repo_id),
+        ):
+            if not (type(value) is int or isinstance(value, str)) or not str(value).strip():
+                raise ValueError(f"{field} 必须是非空 ID")
+            body[field] = str(value)
+
+        card_path = self._branch_card_path(project_key, seq_num)
+        return self._request("PUT", f"{card_path}/bindExterCodeTargets", json_data=body)
+
+    def get_related_code(
+        self, project_key: str, seq_num: Union[int, str], *,
+        msg_type: Optional[str] = None,
+        with_external_reference_values: Optional[bool] = None,
+    ) -> Dict:
+        """读取卡片关联的代码信息，返回原始响应。"""
+        params: Dict[str, str] = {}
+        if msg_type is not None:
+            params["msgType"] = msg_type
+        if with_external_reference_values is not None:
+            params["withExternalReferenceValues"] = str(with_external_reference_values).lower()
+
+        card_path = self._branch_card_path(project_key, seq_num)
+        return self._request("GET", f"{card_path}/relateCodeMsg", params=params or None)
+
+    def list_code_branches(self, repo_id: Union[int, str], *, page_num: int = 1,
+                           page_size: int = 20, query: Optional[str] = None) -> Dict:
+        """分页查询 ezCode 仓库中可绑定的分支，返回原始响应。"""
+        params: Dict[str, Any] = {
+            "repoId": self._branch_int64(repo_id, "repo_id"),
+            "pageNum": page_num,
+            "pageSize": page_size,
+        }
+        if query is not None:
+            params["query"] = query
+
+        return self._request("POST", "/v1/project/project/card/listBranches", params=params)
+
+    def list_project_code_repos(self, project_id: Union[int, str]) -> Dict:
+        """读取 EZone 项目已关联的代码仓库，返回原始响应。"""
+        project_id = self._branch_int64(project_id, "project_id")
+        return self._request("GET", f"/v1/project/project/project/{project_id}/repo")
 
     def delete_cards(self, card_ids: List[int]) -> Dict:
         """

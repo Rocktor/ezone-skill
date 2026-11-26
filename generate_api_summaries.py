@@ -187,6 +187,14 @@ IMPLEMENTED_APIS = [
     # card-attachment-controller
     ("POST", "/project/card/{cardId}/attachment", "上传附件"),
 
+    # card-code-branch-controller
+    ("PUT", "/project/card/{projectKey}-{seqNum}/bindCodeBranch", "绑定 ezCode 分支"),
+    ("GET", "/project/card/{projectKey}-{seqNum}/relateCodeMsg", "查询卡片关联代码"),
+    ("POST", "/project/card/listBranches", "查询 ezCode 候选分支"),
+
+    # project-repo-controller
+    ("GET", "/project/project/{projectId}/repo", "查询项目关联代码库"),
+
     # project-controller
     ("POST", "/project/project/search", "搜索项目"),
 
@@ -343,6 +351,13 @@ def generate_summary_md(tag, config, apis):
         "## 接口列表",
         "",
     ]
+
+    if tag == "card-code-branch-controller":
+        lines.extend([
+            "客户端用当前 EZone 的 `bindExterCodeTargets` 绑定 GitLab 分支。",
+            "该接口见 [分支关联用法](../references/branch-binding.md)，未收录在本页使用的 Swagger 快照中。",
+            "",
+        ])
 
     # 按分类输出
     for cat_name, cat_apis in categories.items():

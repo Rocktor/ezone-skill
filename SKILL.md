@@ -9,6 +9,8 @@ description: >-
   a card's linked branches. Use this skill whenever the user mentions
   ezone, 简单云, 建卡, 扭转状态, 卡片, or any task related to the company's
   project management system, even if they don't explicitly say "EZone".
+metadata:
+  version: "2.3.0"
 ---
 
 # EZone 卡片管理 Skill

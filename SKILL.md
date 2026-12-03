@@ -10,7 +10,7 @@ description: >-
   ezone, 简单云, 建卡, 扭转状态, 卡片, or any task related to the company's
   project management system, even if they don't explicitly say "EZone".
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
 ---
 
 # EZone 卡片管理 Skill
@@ -56,6 +56,7 @@ Token 按优先级读取：环境变量 `EZONE_TOKEN` → `~/.ezone_token` → `
 | 创建卡片 | `api.create_card(project_id, "task", "标题", "内容")` | 也有 create_story/task/bug |
 | 批量创建 | `api.batch_create_cards(project_id, cards_list)` | - |
 | 更新卡片字段 | `api.update_card_fields(card_id, {...})` | 时间、负责人等 |
+| 更新卡片正文 | `api.update_card_content(card_id, content)` | 改正文用这个。网页编辑器点「编辑」会用服务器上的旧草稿盖住正文；本方法改完正文后默认删掉草稿，`draft="sync"` 改为把草稿写成同样内容，`draft="keep"` 不动草稿 |
 | 扭转状态（智能） | `api.change_card_status(card_id, status, approver)` | 自动处理审批流 |
 | 查审核记录 | `api.get_card_approval_summary(card_id)` | 格式化摘要 |
 | 查状态历史 | `api.get_card_status_history(card_id, project_id)` | 格式化时间线 |

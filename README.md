@@ -2,7 +2,7 @@
 
 Claude Code skill for managing cards in [EZone](https://ezone.matrixback.com) (简单云) project management system.
 
-Current version **2.3.0**. [Changelog](CHANGELOG.md)
+Current version **2.4.0**. [Changelog](CHANGELOG.md)
 
 ## Features
 

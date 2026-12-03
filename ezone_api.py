@@ -467,6 +467,48 @@ class EZoneAPI:
             json_data=fields
         )
 
+    # ---- 卡片正文草稿 ----
+    # 网页编辑器点「编辑」时先读草稿，有草稿就用草稿盖住正文。
+    # 所以用 API 改了正文之后，必须同步或清掉草稿，否则一点编辑旧草稿又回来了。
+    # 接口来自网页前端（接口文档里没有）：/v1/project/project/card/{id}/cardContent/draft
+
+    def get_card_content_draft(self, card_id: str) -> Dict:
+        """读取卡片正文草稿。返回里的 cardContentDraft 是 JSON 字符串，内含 contentDraft。"""
+        return self._request("GET", f"/v1/project/project/card/{card_id}/cardContent/draft")
+
+    def save_card_content_draft(self, card_id: str, content: str) -> Dict:
+        """把草稿写成指定内容（网页编辑器自动保存用的同一个接口）。"""
+        return self._request(
+            "POST",
+            f"/v1/project/project/card/{card_id}/cardContent/draft",
+            json_data={"contentDraft": content}
+        )
+
+    def delete_card_content_draft(self, card_id: str) -> Dict:
+        """删除草稿（等同网页上的「恢复到最新已发布版本」）。"""
+        return self._request("DELETE", f"/v1/project/project/card/{card_id}/cardContent/draft")
+
+    def update_card_content(self, card_id: str, content: str, draft: str = "delete") -> Dict:
+        """
+        更新卡片正文，并处理草稿，避免网页编辑时旧草稿盖回来。
+
+        Args:
+            card_id: 卡片 ID
+            content: 新正文
+            draft: "delete" 删掉草稿（默认）；"sync" 把草稿写成同样的内容；"keep" 不动草稿
+
+        Returns:
+            {"content": 正文更新结果, "draft": 草稿处理结果或 None}
+        """
+        res = self.update_card(card_id, {"content": content})
+        draft_res = None
+        if res.get("code") in (0, 200, None):
+            if draft == "delete":
+                draft_res = self.delete_card_content_draft(card_id)
+            elif draft == "sync":
+                draft_res = self.save_card_content_draft(card_id, content)
+        return {"content": res, "draft": draft_res}
+
     def update_card_status(self, card_id: str, status: str) -> Dict:
         """
         更新卡片流程状态
